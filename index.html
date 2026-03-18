@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <title>Wasani Castillo GUI Test UI</title>
+</head>
+<body>
+
+    <!--Header Bar-->
+<header class="header">
+  <div class="logo">IMA<span>X</span></div>
+  <nav>
+    <a href="#">CMPS2212</a>
+    <a href="#">Wasani</a>
+    <a href="#">Castillo</a>
+  </nav>
+</header>
+
+<!--Search Bar -->
+<section class="hero">
+  <h1>Discover Movies</h1>
+  <div class="search-box">
+    <input id="search"  type="text" placeholder="Search for movies...">
+  </div>
+  <p id="status"></p>
+
+</section>
+
+<!-- Main Layout -->
+<main class="container">
+
+
+  <aside class="results-list">
+    <h2>Results</h2>
+    <ul id="results">
+
+      <!-- JS part -->
+       <li class="empty"></li>
+    </ul>
+  </aside>
+
+  <section class="details">
+       <div class="empty-state">
+         <p>Select a movie to view details</p>
+       </div>
+
+       <div class="movie-detail">
+         <div class="movie-header">
+           <div class="movie-text">
+             <h2 id="title"></h2>
+             <p id="tagline"></p>
+           </div>
+           <img id="poster" alt="Movie Poster" />
+         </div>
+
+         <div class="movie-body">
+           <p id="overview"></p>
+         </div>
+
+         <div class="movie-footer">
+           <button class="watch-btn">▶ Watch Trailer</button>
+         </div>
+       </div>
+      </section>
+
+</main>
+
+<script src="script.js"></script>
+<script src="./components/search.js"></script>
+</body>
+</html>

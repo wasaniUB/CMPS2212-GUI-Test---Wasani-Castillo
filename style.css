@@ -1,0 +1,159 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #0b0f0c;
+  color: #e6ffe9;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+#myname{
+    justify-content: right;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 40px;
+  background: #050805;
+  border-bottom: 2px solid #1aff5c;
+}
+
+.logo {
+ font-family: 'IBM Plex Mono', monospace;
+  font-size: 24px;
+}
+
+.logo span {
+  color: #ff2e2e;
+}
+
+.header a {
+  color: #aaffc3;
+  margin-left: 20px;
+  text-decoration: none;
+}
+
+.header a:hover {
+  color: #1aff5c;
+}
+
+.hero {
+  text-align: center;
+  padding: 60px 20px;
+  background: linear-gradient(black, #021a0a);
+}
+
+.hero h1 {
+  font-size: 42px;
+  margin-bottom: 20px;
+}
+
+.search-box input {
+  width: 60%;
+  padding: 12px;
+  border: none;
+  outline: none;
+  background: #111;
+  color: #1aff5c;
+  border: 2px solid #1aff5c;
+}
+
+.search-box input:focus {
+  border-color: #ff2e2e;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  min-height: calc(100vh - 180px);
+}
+
+.results-list {
+  border-right: 1px solid #1aff5c33;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.results-list h2 {
+  margin-bottom: 10px;
+  color: #1aff5c;
+}
+
+.results-list li {
+  padding: 12px;
+  margin-bottom: 8px;
+  background: #0f1410;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.results-list li:hover {
+  background: #1aff5c22;
+  transform: translateX(5px);
+}
+
+.details {
+  padding: 20px;
+}
+
+.movie-detail {
+  display: none;
+}
+
+.movie-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.movie-header img {
+  width: 150px;
+  border: 2px solid #1aff5c;
+}
+
+.movie-text h2 {
+  font-size: 32px;
+}
+
+.movie-text p {
+  color: #ff4d4d;
+}
+
+.movie-body {
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+.watch-btn {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background: #ff2e2e;
+  border: none;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.watch-btn:hover {
+  background: #1aff5c;
+  color: black;
+}
+
+.empty-state {
+  text-align: center;
+  opacity: 0.6;
+}
+
+@media (max-width: 768px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
+
+  .results-list {
+    border-right: none;
+    border-bottom: 1px solid #1aff5c33;
+  }
+}
