@@ -33,7 +33,6 @@
 <!-- Main Layout -->
 <main class="container">
 
-
   <aside class="results-list">
     <h2>Results</h2>
     <ul id="results">
@@ -54,11 +53,13 @@
              <h2 id="title"></h2>
              <p id="tagline"></p>
            </div>
-           <img id="poster" alt="Movie Poster" />
+           <img id="poster" alt="No Poster" />
          </div>
 
          <div class="movie-body">
-           <p id="overview"></p>
+            <div id="cast"></div>
+            <p id="overview"></p>
+            <em><strong><p id="genres"></p> </strong></em>
          </div>
 
          <div class="movie-footer">
@@ -66,10 +67,14 @@
          </div>
        </div>
       </section>
-
 </main>
 
+<template id="movie-template">
+     <li class="movie-item">
+       <span class="title"></span>
+     </li>
+</template>
+
 <script src="script.js"></script>
-<script src="./components/search.js"></script>
 </body>
 </html>
