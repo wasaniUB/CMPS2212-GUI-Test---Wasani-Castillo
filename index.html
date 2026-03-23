@@ -8,73 +8,86 @@
     <link rel="stylesheet" href="style.css">
     <title>Wasani Castillo GUI Test UI</title>
 </head>
+
 <body>
 
-    <!--Header Bar-->
-<header class="header">
-  <div class="logo">IMA<span>X</span></div>
-  <nav>
-    <a href="#">CMPS2212</a>
-    <a href="#">Wasani</a>
-    <a href="#">Castillo</a>
-  </nav>
-</header>
+    <!-- Header Bar -->
+    <header class="header">
+        <div class="logo">IMA<span>X</span></div>
+        <nav>
+            <a href="#">CMPS2212</a>
+            <a href="#">Wasani</a>
+            <a href="#">Castillo</a>
+        </nav>
+    </header>
 
-<!--Search Bar -->
-<section class="hero">
-  <h1>Discover Movies</h1>
-  <div class="search-box">
-    <input id="search"  type="text" placeholder="Search for movies...">
-  </div>
-  <p id="status"></p>
+    <!-- Search Bar -->
+    <section class="hero">
+        <h1>Discover Movies</h1>
 
-</section>
+        <div class="search-box">
+            <input id="search" type="text" placeholder="Search for movies...">
+        </div>
 
-<!-- Main Layout -->
-<main class="container">
+        <p id="status"></p>
+    </section>
 
-  <aside class="results-list">
-    <h2>Results</h2>
-    <ul id="results">
+    <!-- Main Layout -->
+    <main id="app">
+        <div class="container">
 
-      <!-- JS part -->
-       <li class="empty"></li>
-    </ul>
-  </aside>
+            <aside class="results-list">
+                <h2>Results</h2>
+                <div class="spinner">Loading...</div>
 
-  <section class="details">
-       <div class="empty-state">
-         <p>Select a movie to view details</p>
-       </div>
+                <ul id="results">
+                    <!-- JS part -->
+                </ul>
+            </aside>
 
-       <div class="movie-detail">
-         <div class="movie-header">
-           <div class="movie-text">
-             <h2 id="title"></h2>
-             <p id="tagline"></p>
-           </div>
-           <img id="poster" alt="No Poster" />
-         </div>
+            <section class="details">
+                <div class="empty-state">
+                    <p>Select a movie to view details</p>
+                </div>
 
-         <div class="movie-body">
-            <div id="cast"></div>
-            <p id="overview"></p>
-            <em><strong><p id="genres"></p> </strong></em>
-         </div>
+                <div class="movie-detail">
 
-         <div class="movie-footer">
-           <button class="watch-btn">▶ Watch Trailer</button>
-         </div>
-       </div>
-      </section>
-</main>
+                    <div class="movie-header">
+                        <div class="movie-text">
+                            <h2 id="title"></h2>
+                            <p id="tagline"></p>
+                        </div>
 
-<template id="movie-template">
-     <li class="movie-item">
-       <span class="title"></span>
-     </li>
-</template>
+                        <img id="poster" alt="No Poster" />
+                    </div>
 
-<script src="script.js"></script>
+                    <div class="movie-body">
+                        <div id="cast"></div>
+                        <p id="overview"></p>
+                        <em>
+                            <strong>
+                                <p id="genres"></p>
+                            </strong>
+                        </em>
+                    </div>
+
+                    <div class="movie-footer">
+                        <button class="watch-btn">▶ Watch Trailer</button>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <template id="movie-template">
+        <li class="movie-item">
+            <span class="title"></span>
+        </li>
+    </template>
+
+    <script src="script.js"></script>
+
 </body>
 </html>

@@ -20,9 +20,10 @@ body {
   color: #aaffc3;
 }
 
-#myname{
-    justify-content: right;
+#myname {
+  justify-content: right;
 }
+
 .header {
   display: flex;
   justify-content: space-between;
@@ -32,7 +33,7 @@ body {
 }
 
 .logo {
- font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 24px;
 }
 
@@ -76,7 +77,7 @@ body {
 }
 
 .container {
-   display: grid;
+  display: grid;
   grid-template-columns: 300px 1fr;
   height: 100vh;
 }
@@ -84,8 +85,8 @@ body {
 .results-list {
   border-right: 1px solid #1aff5c33;
   padding: 20px;
-  height: 100%;        
-  overflow-y: auto; 
+  height: 100%;
+  overflow-y: auto;
 }
 
 .results-list h2 {
@@ -94,7 +95,7 @@ body {
 }
 
 .results-list li {
-    padding: 12px;
+  padding: 12px;
   margin-bottom: 8px;
   background: #0f1410;
   cursor: pointer;
@@ -181,11 +182,25 @@ body {
   margin-bottom: 5px;
 }
 
-.movie-footer{
+.movie-footer {
   float: left;
   clear: right;
 }
 
-#genres{
+#genres {
   color: #FF3131;
+}
+
+.spinner {
+  display: none;
+  padding: 10px;
+}
+
+#app[data-loading="true"] .spinner {
+  display: block;
+}
+
+.highlight {
+  background: #CFFF04;
+  color: black;
 }

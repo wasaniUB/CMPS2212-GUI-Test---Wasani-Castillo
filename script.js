@@ -3,19 +3,50 @@ const results = document.getElementById("results");
 
 if (!input || !results) {
   console.error("Missing input and search");
-} 
- 
+}
+
 const cache = new Map();
 let debounceTimer = null;
 let abortController = null;
 let currentTrailer = null;
+let currentIndex = -1;
+let currentMovies = [];
 
 const api = "ff8f1e51edaae177f696febbe20cc588";
 const url = "https://api.themoviedb.org/3/search/movie";
 
-input.addEventListener('input', (e)=>{
+input.addEventListener("input", (e) => {
   handleInput(e.target.value);
-} )
+});
+
+input.addEventListener("keydown", (e) => {
+  const items = document.querySelectorAll("#results li");
+
+  if (!items.length) return;
+
+  if (e.key === "ArrowDown") {
+    currentIndex = (currentIndex + 1) % items.length;
+    updateActive(items);
+  }
+
+  if (e.key === "ArrowUp") {
+    currentIndex = (currentIndex - 1 + items.length) % items.length;
+    updateActive(items);
+  }
+
+  if (e.key === "Enter" && currentIndex >= 0) {
+    showMovieDetails(currentMovies[currentIndex].id);
+  }
+
+  if (["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) {
+    e.preventDefault();
+  }
+});
+
+function updateActive(items) {
+  items.forEach((el) => el.classList.remove("active"));
+  items[currentIndex].classList.add("active");
+}
 
 function handleInput(query) {
   clearTimeout(debounceTimer);
@@ -26,73 +57,107 @@ function handleInput(query) {
 }
 
 function search(query) {
+  const app = document.getElementById("app");
+  app.setAttribute("data-loading", "true");
+
   const normalizedQuery = query.trim().toLowerCase();
 
   if (!normalizedQuery) {
     clearResults();
+    app.setAttribute("data-loading", "false");
     return;
   }
 
   if (cache.has(normalizedQuery)) {
     console.log("CACHE HIT - no network request");
     renderResults(cache.get(normalizedQuery), normalizedQuery);
+    app.setAttribute("data-loading", "false");
     return;
   }
+
   if (abortController) {
     abortController.abort();
   }
 
-  abortController =  new AbortController();
+  abortController = new AbortController();
 
-   fetchMovies(normalizedQuery, abortController.signal)
-    .then(data => {
+  fetchMovies(normalizedQuery, abortController.signal)
+    .then((data) => {
       if (cache.size > 10) {
-           cache.clear();
-         }
+        cache.clear();
+      }
+
       cache.set(normalizedQuery, data.results);
       renderResults(data.results, normalizedQuery);
     })
-    .catch(err => {
+    .catch((err) => {
       if (err.name === "AbortError") {
         console.log("Request aborted");
       } else {
         console.error(err);
       }
     })
+    .finally(() => {
+      app.setAttribute("data-loading", "false");
+    });
 }
 
 async function fetchMovies(query, signal) {
   const fetchUrl = `${url}?query=${encodeURIComponent(query)}&api_key=${api}`;
 
-  return fetch(fetchUrl, {signal})
-    .then(res => {
-      if (!res.ok) {
-        throw new Error("API error");
-      }
-      return res.json();
-    });
+  return fetch(fetchUrl, { signal }).then((res) => {
+    if (!res.ok) {
+      throw new Error("API error");
+    }
+    return res.json();
+  });
 }
 
 function renderResults(movies, query) {
+  currentMovies = movies;
+  currentIndex = -1;
 
   results.innerHTML = "";
 
   if (movies.length === 0) {
-    results.innerHTML = "<li>No results found</li>";
+    const li = document.createElement("li");
+    li.textContent = "No results found";
+    results.appendChild(li);
     return;
   }
 
   const template = document.getElementById("movie-template");
-  const frag = document.createDocumentFragment(); 
+  const frag = document.createDocumentFragment();
 
-  movies.forEach(movie => {
+  movies.forEach((movie) => {
     const clone = template.content.cloneNode(true);
-
     const li = clone.querySelector("li");
-    li.textContent = movie.title;
+
+    const titleSpan = clone.querySelector(".title");
+    titleSpan.textContent = "";
+
+    const i = movie.title.toLowerCase().indexOf(query.toLowerCase());
+
+    if (i === -1) {
+      titleSpan.textContent = movie.title;
+    } else {
+      const before = document.createTextNode(movie.title.slice(0, i));
+
+      const match = document.createElement("span");
+      match.className = "highlight";
+      match.textContent = movie.title.slice(i, i + query.length);
+
+      const after = document.createTextNode(
+        movie.title.slice(i + query.length)
+      );
+
+      titleSpan.appendChild(before);
+      titleSpan.appendChild(match);
+      titleSpan.appendChild(after);
+    }
 
     li.addEventListener("click", () => {
-      document.querySelectorAll("#results li").forEach(el => {
+      document.querySelectorAll("#results li").forEach((el) => {
         el.classList.remove("active");
       });
 
@@ -109,18 +174,16 @@ function renderResults(movies, query) {
 function showMovieDetails(movieId) {
   const detailsUrl = `https://api.themoviedb.org/3/movie/${movieId}?api_key=${api}`;
   const creditsUrl = `https://api.themoviedb.org/3/movie/${movieId}/credits?api_key=${api}`;
-  const videosUrl  = `https://api.themoviedb.org/3/movie/${movieId}/videos?api_key=${api}`;
+  const videosUrl = `https://api.themoviedb.org/3/movie/${movieId}/videos?api_key=${api}`;
 
   Promise.allSettled([
-    fetch(detailsUrl).then(res => res.json()),
-    fetch(creditsUrl).then(res => res.json()),
-    fetch(videosUrl).then(res => res.json())
-  ])
-  .then(results => {
-
+    fetch(detailsUrl).then((res) => res.json()),
+    fetch(creditsUrl).then((res) => res.json()),
+    fetch(videosUrl).then((res) => res.json()),
+  ]).then((results) => {
     const details = results[0];
     const credits = results[1];
-    const videos  = results[2];
+    const videos = results[2];
 
     if (details.status === "fulfilled") {
       renderDetails(details.value);
@@ -139,7 +202,6 @@ function showMovieDetails(movieId) {
     } else {
       console.error("Videos failed");
     }
-
   });
 }
 
@@ -160,70 +222,72 @@ function renderDetails(movie) {
   overview.textContent = movie.overview || "No description";
 
   const poster = document.getElementById("poster");
-  if (movie.poster_path) {
-  poster.src = `https://image.tmdb.org/t/p/w300${movie.poster_path}`;
-} else {
-  poster.src = "https://via.placeholder.com/300x450?text=No+Poster";
-}
 
-  poster.src = movie.poster_path? `https://image.tmdb.org/t/p/w300${movie.poster_path}`: ""; 
+  if (movie.poster_path) {
+    poster.src = `https://image.tmdb.org/t/p/w300${movie.poster_path}`;
+  } else {
+    poster.src = "https://via.placeholder.com/300x450?text=No+Poster";
+  }
+
+  poster.src = movie.poster_path
+    ? `https://image.tmdb.org/t/p/w300${movie.poster_path}`
+    : "";
 
   const genres = document.getElementById("genres");
-      if (movie.genres && movie.genres.length > 0) {
-        const names = movie.genres.map(g => g.name);
-        genres.textContent = "Genres: " + names.join(", ");
-      } else {
-        genres.textContent = "Genres: Not available";
-      }
 
+  if (movie.genres && movie.genres.length > 0) {
+    const names = movie.genres.map((g) => g.name);
+    genres.textContent = "Genres: " + names.join(", ");
+  } else {
+    genres.textContent = "Genres: Not available";
+  }
 }
 
 function renderCredits(data) {
-    const castContainer = document.getElementById("cast");
+  const castContainer = document.getElementById("cast");
 
-    castContainer.innerHTML = ""; 
+  castContainer.innerHTML = "";
 
-    if (!data.cast) {
-      castContainer.textContent = "No cast information available";
-      return;
-    }
+  if (!data.cast) {
+    castContainer.textContent = "No cast information available";
+    return;
+  }
 
-    const topCast = data.cast.slice(0, 5);
+  const topCast = data.cast.slice(0, 5);
 
-    topCast.forEach(actor => {
-       const p = document.createElement("p");
-       p.classList.add("cast-member");
-       p.textContent = `${actor.name} as ${actor.character}`;
-       castContainer.appendChild(p);
-    });
+  topCast.forEach((actor) => {
+    const p = document.createElement("p");
+    p.classList.add("cast-member");
+    p.textContent = `${actor.name} as ${actor.character}`;
+    castContainer.appendChild(p);
+  });
 }
 
 function renderVideos(data) {
-
   const btn = document.querySelector(".watch-btn");
 
-  currentTrailer = null
-  btn.disabled = true
+  currentTrailer = null;
+  btn.disabled = true;
 
-    if (!data.results) {
-      currentTrailer = null;
-      return;
+  if (!data.results) {
+    currentTrailer = null;
+    return;
   }
 
-    const trailer = data.results.find(v => v.type === "Trailer");
+  const trailer = data.results.find((v) => v.type === "Trailer");
 
-    if (trailer) {
-      currentTrailer = `https://youtube.com/watch?v=${trailer.key}`;
-      btn.textContent = "▶ Watch Trailer";
-      btn.disabled = false;
+  if (trailer) {
+    currentTrailer = `https://youtube.com/watch?v=${trailer.key}`;
+    btn.textContent = "▶ Watch Trailer";
+    btn.disabled = false;
+  } else {
+    btn.textContent = "No Trailer Available";
+  }
 
-  } else {btn.textContent = "No Trailer Available"}
-
-    btn.addEventListener('click', (e)=>{
-      e.stopPropagation();
-      open(currentTrailer)
-        
-    })
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    open(currentTrailer);
+  });
 }
 
 function clearResults() {
