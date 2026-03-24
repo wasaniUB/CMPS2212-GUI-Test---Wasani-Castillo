@@ -34,7 +34,7 @@ input.addEventListener("keydown", (e) => {
     updateActive(items);
   }
 
-  if (e.key === "Enter" && currentIndex >= 0) {
+  if (e.key === "Enter" && currentIndex >= 0 && currentMovies[currentIndex]) {
     showMovieDetails(currentMovies[currentIndex].id);
   }
 
@@ -46,6 +46,22 @@ input.addEventListener("keydown", (e) => {
 function updateActive(items) {
   items.forEach((el) => el.classList.remove("active"));
   items[currentIndex].classList.add("active");
+}
+
+const stat = document.getElementById("status");
+
+function setStatus(message) {
+   if (!stat) return;
+
+  stat.classList.remove("show");
+
+  setTimeout(() => {
+    stat.textContent = message;
+
+    if (message) {
+      stat.classList.add("show");
+    }
+  }, 50);
 }
 
 function handleInput(query) {
@@ -64,12 +80,15 @@ function search(query) {
 
   if (!normalizedQuery) {
     clearResults();
+    setStatus("")
     app.setAttribute("data-loading", "false");
     return;
   }
 
   if (cache.has(normalizedQuery)) {
-    console.log("CACHE HIT - no network request");
+    console.log("CACHE HIT - no network request")
+     const cached = cache.get(normalizedQuery);
+     setStatus(`Showing cached results for "${query}" (${cached.length} found)`)
     renderResults(cache.get(normalizedQuery), normalizedQuery);
     app.setAttribute("data-loading", "false");
     return;
@@ -81,13 +100,23 @@ function search(query) {
 
   abortController = new AbortController();
 
+  setStatus(`Searching for "${query}"...`);
+
   fetchMovies(normalizedQuery, abortController.signal)
     .then((data) => {
+      if (!data || !data.results) {
+        throw new Error("Invalid response from API");
+      }
       if (cache.size > 10) {
         cache.clear();
       }
 
       cache.set(normalizedQuery, data.results);
+      setStatus(`Found ${data.results.length} result(s) for "${query}"`);
+
+      if(data.results.length === 1) { setStatus(`Found 1 result for "${query}"`) }
+      if(data.results.length === 0) { setStatus(`Found no result for "${query}" :(`) }
+
       renderResults(data.results, normalizedQuery);
     })
     .catch((err) => {
@@ -96,6 +125,8 @@ function search(query) {
       } else {
         console.error(err);
       }
+
+      setStatus("Error fetching results")
     })
     .finally(() => {
       app.setAttribute("data-loading", "false");
@@ -229,10 +260,6 @@ function renderDetails(movie) {
     poster.src = "https://via.placeholder.com/300x450?text=No+Poster";
   }
 
-  poster.src = movie.poster_path
-    ? `https://image.tmdb.org/t/p/w300${movie.poster_path}`
-    : "";
-
   const genres = document.getElementById("genres");
 
   if (movie.genres && movie.genres.length > 0) {
@@ -284,10 +311,10 @@ function renderVideos(data) {
     btn.textContent = "No Trailer Available";
   }
 
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    open(currentTrailer);
-  });
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      if (currentTrailer) {open(currentTrailer)};
+   };
 }
 
 function clearResults() {

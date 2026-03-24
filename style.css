@@ -165,17 +165,6 @@ body {
   opacity: 0.6;
 }
 
-@media (max-width: 768px) {
-  .container {
-    grid-template-columns: 1fr;
-  }
-
-  .results-list {
-    border-right: none;
-    border-bottom: 1px solid #1aff5c33;
-  }
-}
-
 .results-list img {
   width: 100%;
   border-radius: 4px;
@@ -193,7 +182,18 @@ body {
 
 .spinner {
   display: none;
-  padding: 10px;
+  width: 30px;
+  height: 30px;
+  border: 3px solid #1aff5c33;
+  border-top-color: #1aff5c;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  margin: 20px auto;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 #app[data-loading="true"] .spinner {
@@ -203,4 +203,17 @@ body {
 .highlight {
   background: #CFFF04;
   color: black;
+}
+
+#status {
+  margin-top: 15px;
+  font-size: 14px;
+  min-height: 20px;
+
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+#status.show {
+  opacity: 1;
 }
